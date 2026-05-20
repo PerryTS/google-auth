@@ -1,0 +1,17 @@
+[package]
+name = "perry-google-auth"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Google Sign In bindings for Perry apps (Android) — Kotlin CredentialManager bridge over JNI. Closes PerryTS/perry#1138."
+repository = "https://github.com/PerryTS/google-auth"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+perry-ffi = { git = "https://github.com/PerryTS/perry", branch = "main" }
+# Same major as perry-ui-android uses; the version is locked at the
+# `cargo build`-time level because crate-android compiles into the
+# same `libperry_app.so` as perry-ui-android.
+jni = "0.21"

@@ -1,0 +1,19 @@
+[package]
+name = "perry-google-auth"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Google Sign In bindings for Perry apps (iOS / macOS) — Swift bridge over the GoogleSignIn SDK. Closes PerryTS/perry#1138."
+repository = "https://github.com/PerryTS/google-auth"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+# Tracks the perry-ffi v0.5 ABI surface published from the
+# `PerryTS/perry` workspace. Pinned to a git rev rather than a
+# crates.io release until perry-ffi is published on crates.io.
+perry-ffi = { git = "https://github.com/PerryTS/perry", branch = "main" }
+
+[build-dependencies]
+cc = "1.0"

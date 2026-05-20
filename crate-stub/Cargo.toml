@@ -1,0 +1,13 @@
+[package]
+name = "perry-google-auth"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Non-supported-platform stub for perry-google-auth — every js_google_auth_* call resolves with `unsupported-platform`."
+repository = "https://github.com/PerryTS/google-auth"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+perry-ffi = { git = "https://github.com/PerryTS/perry", branch = "main" }
