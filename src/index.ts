@@ -57,6 +57,8 @@ export type GoogleSignInResult =
       idToken: string;
       /** OAuth access token; only present on flows where the user granted scope(s) that require it. */
       accessToken?: string;
+      /** One-time server auth code (offline access); present when a serverClientID is configured. Exchange server-side for a refresh token. */
+      serverAuthCode?: string;
       /** Stable Google user id (`sub`). */
       userId: string;
       email: string;
