@@ -48,23 +48,36 @@ extern "C" {
     fn perry_android_jvm() -> *mut RawJavaVM;
 }
 
+/// Wrapper making the stashed `*mut Promise` `Send`, which the
+/// `static` below needs (`Mutex<T>` is only `Sync` when `T: Send`,
+/// and raw pointers are `!Send`).
+struct PendingPromise(*mut Promise);
+
+// SAFETY: the pointer is an opaque handle from
+// `JsPromise::new().as_raw()` and is never dereferenced while it
+// sits in the map. It leaves the map exactly once (`take`) and is
+// rebuilt via `JsPromise::from_raw` on whichever thread resolves
+// it — cross-thread resolution is the crate's design, since the
+// Kotlin credential callback arrives on a JNI thread.
+unsafe impl Send for PendingPromise {}
+
 /// Map from monotonic id → pending JsPromise. The id flows through
 /// Kotlin as a `Long`; on callback we look the entry up here.
-static PENDING: OnceLock<Mutex<HashMap<u64, *mut Promise>>> = OnceLock::new();
+static PENDING: OnceLock<Mutex<HashMap<u64, PendingPromise>>> = OnceLock::new();
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
-fn pending() -> &'static Mutex<HashMap<u64, *mut Promise>> {
+fn pending() -> &'static Mutex<HashMap<u64, PendingPromise>> {
     PENDING.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 fn enqueue(promise: *mut Promise) -> u64 {
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-    pending().lock().unwrap().insert(id, promise);
+    pending().lock().unwrap().insert(id, PendingPromise(promise));
     id
 }
 
 fn take(id: u64) -> Option<*mut Promise> {
-    pending().lock().unwrap().remove(&id)
+    pending().lock().unwrap().remove(&id).map(|p| p.0)
 }
 
 fn resolve_immediately(promise_raw: *mut Promise, json: &str) {
